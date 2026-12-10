@@ -1489,11 +1489,6 @@ body.comprobantes-print-window {
 ========================================================= */
 
 @media print {
-  @page {
-    size: A4;
-    margin: 10mm;
-  }
-
   body.comprobantes-print-window {
     background: #ffffff !important;
 

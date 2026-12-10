@@ -1,5 +1,6 @@
+import loginHeroImage from "../../assets/Imaglogin.png";
 import { useState } from "react";
-import { Building2, Eye, EyeOff, KeyRound, LockKeyhole, UserRound } from "lucide-react";
+import { Eye, EyeOff, KeyRound, LockKeyhole, UserRound } from "lucide-react";
 import Button from "../../components/ui/Button";
 import "./Login.css";
 
@@ -15,14 +16,23 @@ export default function Login({ onLogin }) {
   };
   return <main className="login-page">
     <div className="login-card">
-      <section className="login-hero topography">
-        <div>
-          <span className="login-mark"><Building2 /></span>
-          <p className="login-kicker">Proyecto Villa María</p>
-          <h1 className="serif-title">Gestión de lotes, pagos y maquinaria.</h1>
-          <p className="login-copy">Una vista clara para administrar clientes, ventas, cuotas, facturas y operación de maquinaria.</p>
-        </div>
-        <p className="login-foot">Acceso protegido para el administrador</p>
+      <section className="login-hero" style={{ padding: 0, overflow: "hidden" }}>
+        <img
+          src={loginHeroImage}
+          alt="Proyecto Villa Maria"
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: "46%",
+            maxWidth: "280px",
+            height: "auto",
+            maxHeight: "58%",
+            objectFit: "contain",
+            display: "block"
+          }}
+        />
       </section>
       <section className="login-form-wrap">
         <form className="login-form" onSubmit={submit}>

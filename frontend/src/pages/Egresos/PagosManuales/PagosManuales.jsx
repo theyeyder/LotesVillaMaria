@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../../styles/impresion.css?raw";
 import {
 
   CalendarDays,
@@ -847,7 +848,7 @@ export default function PagosManuales() {
               }
             }
 
-            @media (max-width: 650px) {
+            @media screen and (max-width: 650px) {
               body {
                 padding: 10px;
               }
@@ -862,9 +863,10 @@ export default function PagosManuales() {
               }
             }
           </style>
+          <style>${estilosImpresionLVM}</style>
         </head>
 
-        <body>
+        <body class="lvm-impresion lvm-pagosmanuales">
           <div class="acciones-impresion">
             <button
               type="button"

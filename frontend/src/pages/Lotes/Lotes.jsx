@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
   useMemo,
@@ -872,7 +873,7 @@ export default function Lotes() {
               }
 
               .lote-unico .dato {
-                min-height: 65px;
+                min-height: 0;
               }
 
               .nota-irregular {
@@ -892,11 +893,6 @@ export default function Lotes() {
               }
 
               @media print {
-                @page {
-                  size: A4 landscape;
-                  margin: 10mm;
-                }
-
                 body {
                   padding: 0;
 
@@ -952,7 +948,7 @@ export default function Lotes() {
                 }
               }
 
-              @media (max-width: 700px) {
+              @media screen and (max-width: 700px) {
                 .datos,
                 .lote-unico {
                   grid-template-columns: 1fr;
@@ -963,9 +959,10 @@ export default function Lotes() {
                 }
               }
             </style>
+            <style>${estilosImpresionLVM}</style>
           </head>
 
-          <body>
+          <body class="lvm-impresion lvm-lotes">
 
             <div class="acciones">
 

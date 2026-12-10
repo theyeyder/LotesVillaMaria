@@ -551,7 +551,7 @@ tfoot td:first-child {
    RESPONSIVE PREVISUALIZACIÓN
 ========================================================= */
 
-@media (max-width: 850px) {
+@media screen and (max-width: 850px) {
   body {
     padding: 15px;
   }
@@ -581,7 +581,7 @@ tfoot td:first-child {
   }
 }
 
-@media (max-width: 520px) {
+@media screen and (max-width: 520px) {
   .acciones {
     flex-direction: column-reverse;
 
@@ -616,12 +616,6 @@ tfoot td:first-child {
 ========================================================= */
 
 @media print {
-  @page {
-    size: A4 landscape;
-
-    margin: 9mm;
-  }
-
   html,
   body {
     width: 100%;

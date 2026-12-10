@@ -11,8 +11,7 @@ import {
   CalendarDays,
   CircleDollarSign,
   FileSpreadsheet,
-  FileText,
-  Globe2,
+  Printer,
   LayoutList,
   RefreshCw,
   Search,
@@ -30,7 +29,7 @@ import {
 } from "../../../services/reportes/comisionesReporte.service";
 
 import exportarExcel from "../utils/exportarExcel";
-import exportarPDF from "../utils/exportarPDF";
+import VistaPreviaInforme from "../utils/VistaPreviaInforme";
 import exportarHTML from "../utils/exportarHTML";
 
 import {
@@ -58,6 +57,7 @@ const REGISTROS_POR_PAGINA =
 export default function ReporteComisiones({
   onVolver,
 }) {
+  const [vistaPreviaInforme, setVistaPreviaInforme] = useState(null);
   /* =======================================================
      ESTADO GENERAL
   ======================================================= */
@@ -1468,52 +1468,17 @@ export default function ReporteComisiones({
           ? "success"
           : "error"
       );
+      return correcto;
     };
 
-  /* =======================================================
-     PDF
-  ======================================================= */
+  /* Vista previa e impresión nativa */
 
-  const generarPDF =
+  const abrirVistaPrevia =
     () => {
       const configuracion =
         obtenerConfiguracionExportacion();
 
-      const correcto =
-        exportarPDF({
-          ...configuracion,
-
-          resumen:
-            resumenExportacion,
-
-          filtros:
-            filtrosExportacion,
-
-          orientacion:
-            "landscape",
-        });
-
-      mostrarToast(
-        correcto
-          ? "Informe PDF generado correctamente."
-          : "No fue posible generar el PDF.",
-
-        correcto
-          ? "success"
-          : "error"
-      );
-    };
-
-  /* =======================================================
-     HTML
-  ======================================================= */
-
-  const generarHTML =
-    () => {
-      const configuracion =
-        obtenerConfiguracionExportacion();
-
-      const correcto =
+      const html =
         exportarHTML({
           ...configuracion,
 
@@ -1523,18 +1488,15 @@ export default function ReporteComisiones({
           filtros:
             filtrosExportacion,
 
-          descargar:
-            false,
+          vistaPrevia: true,
         });
 
-      if (
-        !correcto
-      ) {
-        mostrarToast(
-          "El navegador bloqueó la ventana del informe HTML.",
-          "error"
-        );
+      if (!html) {
+        mostrarToast("No fue posible preparar la vista previa del informe.", "error");
+        return;
       }
+      // Conserva los filtros y datos de esta misma vista para Excel.
+      setVistaPreviaInforme({ html, descargarExcel: generarExcel });
     };
 
   /* =======================================================
@@ -1543,6 +1505,13 @@ export default function ReporteComisiones({
 
   return (
     <div className="reporte-comisiones">
+      {vistaPreviaInforme && (
+        <VistaPreviaInforme
+          html={vistaPreviaInforme.html}
+          onExcel={vistaPreviaInforme.descargarExcel}
+          onCerrar={() => setVistaPreviaInforme(null)}
+        />
+      )}
 
       {/* ===================================================
           TOAST
@@ -2086,19 +2055,19 @@ export default function ReporteComisiones({
 
           <button
             type="button"
-            className="pdf"
+            className="pdf lvm-reporte-imprimir"
             onClick={
-              generarPDF
+              abrirVistaPrevia
             }
             disabled={
               cargando
             }
           >
-            <FileText
+            <Printer
               size={17}
             />
 
-            PDF
+            Imprimir / PDF
           </button>
 
           <button
@@ -2118,22 +2087,6 @@ export default function ReporteComisiones({
             Excel XLSX
           </button>
 
-          <button
-            type="button"
-            className="html"
-            onClick={
-              generarHTML
-            }
-            disabled={
-              cargando
-            }
-          >
-            <Globe2
-              size={17}
-            />
-
-            HTML
-          </button>
 
         </div>
 

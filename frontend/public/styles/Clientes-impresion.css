@@ -355,28 +355,8 @@ body {
 }
 
 /* =========================================================
-   ORIENTACIÓN DE IMPRESIÓN
+   ORIENTACIÓN Y MÁRGENES: CONFIGURADOS POR EL NAVEGADOR
 ========================================================= */
-
-/* Listado general de clientes */
-@page clientes-general {
-  size: A4 landscape;
-  margin: 10mm;
-}
-
-/* Ficha individual del cliente */
-@page cliente-individual {
-  size: A4 portrait;
-  margin: 14mm;
-}
-
-.clientes-impresion-pagina.general {
-  page: clientes-general;
-}
-
-.clientes-impresion-pagina.individual {
-  page: cliente-individual;
-}
 
 /* =========================================================
    AJUSTES AL IMPRIMIR
@@ -446,7 +426,7 @@ body {
    RESPONSIVE PARA VENTANA EMERGENTE
 ========================================================= */
 
-@media (max-width: 700px) {
+@media screen and (max-width: 700px) {
   body {
     padding: 14px;
   }

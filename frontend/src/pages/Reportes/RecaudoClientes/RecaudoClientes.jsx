@@ -9,8 +9,7 @@ import {
   CalendarDays,
   CircleDollarSign,
   FileSpreadsheet,
-  FileText,
-  Globe2,
+  Printer,
   List,
   ReceiptText,
   RefreshCw,
@@ -28,7 +27,7 @@ import {
 } from "../../../services/reportes/recaudoClientes.service";
 
 import exportarExcel from "../utils/exportarExcel";
-import exportarPDF from "../utils/exportarPDF";
+import VistaPreviaInforme from "../utils/VistaPreviaInforme";
 import exportarHTML from "../utils/exportarHTML";
 
 import {
@@ -55,6 +54,7 @@ const REGISTROS_POR_PAGINA =
 export default function RecaudoClientes({
   onVolver,
 }) {
+  const [vistaPreviaInforme, setVistaPreviaInforme] = useState(null);
   /* =======================================================
      ESTADOS GENERALES
   ======================================================= */
@@ -1360,62 +1360,14 @@ export default function RecaudoClientes({
           ? "success"
           : "error"
       );
+      return correcto;
     };
 
-  /* =======================================================
-     PDF
-  ======================================================= */
+  /* Vista previa e impresión nativa */
 
-  const generarPDF =
+  const abrirVistaPrevia =
     () => {
-      const correcto =
-        exportarPDF({
-          titulo:
-            "Recaudo por cliente",
-
-          subtitulo:
-            vista ===
-            "detalle"
-              ? "Detalle de pagos y medios de recaudo"
-              : "Resumen consolidado de recaudo por cliente",
-
-          nombreArchivo:
-            "RecaudoPorCliente",
-
-          resumen:
-            resumenExportacion,
-
-          filtros:
-            filtrosExportacion,
-
-          columnas:
-            columnasExportacion,
-
-          filas:
-            filasExportacion,
-
-          orientacion:
-            "landscape",
-        });
-
-      mostrarToast(
-        correcto
-          ? "Informe PDF generado correctamente."
-          : "No fue posible generar el PDF.",
-
-        correcto
-          ? "success"
-          : "error"
-      );
-    };
-
-  /* =======================================================
-     HTML
-  ======================================================= */
-
-  const generarHTML =
-    () => {
-      const correcto =
+      const html =
         exportarHTML({
           titulo:
             "Recaudo por cliente",
@@ -1441,18 +1393,15 @@ export default function RecaudoClientes({
           filas:
             filasExportacion,
 
-          descargar:
-            false,
+          vistaPrevia: true,
         });
 
-      if (
-        !correcto
-      ) {
-        mostrarToast(
-          "El navegador bloqueó la ventana del informe HTML.",
-          "error"
-        );
+      if (!html) {
+        mostrarToast("No fue posible preparar la vista previa del informe.", "error");
+        return;
       }
+      // Conserva los filtros y datos de esta misma vista para Excel.
+      setVistaPreviaInforme({ html, descargarExcel: generarExcel });
     };
 
   /* =======================================================
@@ -1461,6 +1410,13 @@ export default function RecaudoClientes({
 
   return (
     <div className="recaudo-clientes-reporte">
+      {vistaPreviaInforme && (
+        <VistaPreviaInforme
+          html={vistaPreviaInforme.html}
+          onExcel={vistaPreviaInforme.descargarExcel}
+          onCerrar={() => setVistaPreviaInforme(null)}
+        />
+      )}
 
       {toast && (
         <Toast
@@ -1999,19 +1955,19 @@ export default function RecaudoClientes({
 
           <button
             type="button"
-            className="pdf"
+            className="pdf lvm-reporte-imprimir"
             onClick={
-              generarPDF
+              abrirVistaPrevia
             }
             disabled={
               cargando
             }
           >
-            <FileText
+            <Printer
               size={17}
             />
 
-            PDF
+            Imprimir / PDF
           </button>
 
           <button
@@ -2031,22 +1987,6 @@ export default function RecaudoClientes({
             Excel XLSX
           </button>
 
-          <button
-            type="button"
-            className="html"
-            onClick={
-              generarHTML
-            }
-            disabled={
-              cargando
-            }
-          >
-            <Globe2
-              size={17}
-            />
-
-            HTML
-          </button>
 
         </div>
 

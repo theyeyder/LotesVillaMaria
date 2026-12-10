@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
   useMemo,
@@ -1412,13 +1413,13 @@ export default function Ventas() {
               }
 
               .dato strong {
-                overflow: hidden;
+                overflow: visible;
 
                 color: #173f2e;
 
                 font-size: 11px;
 
-                text-overflow: ellipsis;
+                overflow-wrap: anywhere;
               }
 
               h3 {
@@ -1516,7 +1517,7 @@ export default function Ventas() {
 
               .venta-ficha
               .dato {
-                min-height: 66px;
+                min-height: 0;
               }
 
               .venta-observacion {
@@ -1547,11 +1548,6 @@ export default function Ventas() {
               }
 
               @media print {
-
-                @page {
-                  size: A4 landscape;
-                  margin: 9mm;
-                }
 
                 body {
                   margin: 0;
@@ -1637,9 +1633,11 @@ export default function Ventas() {
 
             </style>
 
+            <style>${estilosImpresionLVM}</style>
+
           </head>
 
-          <body>
+          <body class="lvm-impresion lvm-ventas">
 
             <div class="acciones">
 

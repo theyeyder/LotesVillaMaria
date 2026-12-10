@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
   useState,
@@ -598,9 +599,10 @@ export default function Vendedores() {
               rel="stylesheet"
               href="${rutaEstilos}"
             />
+            <style>${estilosImpresionLVM}</style>
           </head>
 
-          <body>
+          <body class="lvm-impresion lvm-vendedores">
 
             <div class="acciones">
 

@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
   useMemo,
@@ -620,11 +621,13 @@ export default function Clientes() {
             href="${estilosImpresion}"
           />
 
+          <style>${estilosImpresionLVM}</style>
+
         </head>
 
-        <body>
+        <body class="lvm-impresion lvm-clientes">
 
-          <main class="clientes-impresion-pagina">
+          <main class="clientes-impresion-pagina general">
 
             <header class="clientes-impresion-cabecera">
 
@@ -796,11 +799,13 @@ export default function Clientes() {
             href="${estilosImpresion}"
           />
 
+          <style>${estilosImpresionLVM}</style>
+
         </head>
 
-        <body>
+        <body class="lvm-impresion lvm-clientes">
 
-          <main class="clientes-impresion-pagina">
+          <main class="clientes-impresion-pagina individual">
 
             <header class="clientes-impresion-cabecera">
 

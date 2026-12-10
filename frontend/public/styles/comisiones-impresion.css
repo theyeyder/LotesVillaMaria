@@ -565,7 +565,7 @@ tfoot td:first-child {
    RESPONSIVE DE VISTA PREVIA
 ========================================================= */
 
-@media (
+@media screen and (
   max-width: 850px
 ) {
   body {
@@ -605,7 +605,7 @@ tfoot td:first-child {
   }
 }
 
-@media (
+@media screen and (
   max-width: 520px
 ) {
   body {
@@ -655,14 +655,6 @@ tfoot td:first-child {
 ========================================================= */
 
 @media print {
-  @page {
-    size:
-      A4 landscape;
-
-    margin:
-      9mm;
-  }
-
   html,
   body {
     width:

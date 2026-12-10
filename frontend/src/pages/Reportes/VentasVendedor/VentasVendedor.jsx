@@ -11,8 +11,7 @@ import {
   CalendarDays,
   CircleDollarSign,
   FileSpreadsheet,
-  FileText,
-  Globe2,
+  Printer,
   List,
   RefreshCw,
   Search,
@@ -30,7 +29,7 @@ import {
 } from "../../../services/reportes/ventasVendedor.service";
 
 import exportarExcel from "../utils/exportarExcel";
-import exportarPDF from "../utils/exportarPDF";
+import VistaPreviaInforme from "../utils/VistaPreviaInforme";
 import exportarHTML from "../utils/exportarHTML";
 
 import {
@@ -57,6 +56,7 @@ const REGISTROS_POR_PAGINA =
 export default function VentasVendedor({
   onVolver,
 }) {
+  const [vistaPreviaInforme, setVistaPreviaInforme] = useState(null);
   /* =======================================================
      ESTADOS GENERALES
   ======================================================= */
@@ -1389,62 +1389,14 @@ export default function VentasVendedor({
           ? "success"
           : "error"
       );
+      return correcto;
     };
 
-  /* =======================================================
-     PDF
-  ======================================================= */
+  /* Vista previa e impresión nativa */
 
-  const generarPDF =
+  const abrirVistaPrevia =
     () => {
-      const correcto =
-        exportarPDF({
-          titulo:
-            "Ventas por vendedor",
-
-          subtitulo:
-            vista ===
-            "detalle"
-              ? "Detalle de ventas, lotes, valores y comisiones"
-              : "Resumen comercial agrupado por vendedor",
-
-          nombreArchivo:
-            "VentasPorVendedor",
-
-          resumen:
-            resumenExportacion,
-
-          filtros:
-            filtrosExportacion,
-
-          columnas:
-            columnasExportacion,
-
-          filas:
-            filasExportacion,
-
-          orientacion:
-            "landscape",
-        });
-
-      mostrarToast(
-        correcto
-          ? "Informe PDF generado correctamente."
-          : "No fue posible generar el PDF.",
-
-        correcto
-          ? "success"
-          : "error"
-      );
-    };
-
-  /* =======================================================
-     HTML
-  ======================================================= */
-
-  const generarHTML =
-    () => {
-      const correcto =
+      const html =
         exportarHTML({
           titulo:
             "Ventas por vendedor",
@@ -1470,18 +1422,15 @@ export default function VentasVendedor({
           filas:
             filasExportacion,
 
-          descargar:
-            false,
+          vistaPrevia: true,
         });
 
-      if (
-        !correcto
-      ) {
-        mostrarToast(
-          "El navegador bloqueó la ventana del informe HTML.",
-          "error"
-        );
+      if (!html) {
+        mostrarToast("No fue posible preparar la vista previa del informe.", "error");
+        return;
       }
+      // Conserva los filtros y datos de esta misma vista para Excel.
+      setVistaPreviaInforme({ html, descargarExcel: generarExcel });
     };
 
   /* =======================================================
@@ -1490,6 +1439,13 @@ export default function VentasVendedor({
 
   return (
     <div className="ventas-vendedor-reporte">
+      {vistaPreviaInforme && (
+        <VistaPreviaInforme
+          html={vistaPreviaInforme.html}
+          onExcel={vistaPreviaInforme.descargarExcel}
+          onCerrar={() => setVistaPreviaInforme(null)}
+        />
+      )}
 
       {/* ===================================================
           TOAST
@@ -2025,19 +1981,19 @@ export default function VentasVendedor({
 
           <button
             type="button"
-            className="pdf"
+            className="pdf lvm-reporte-imprimir"
             onClick={
-              generarPDF
+              abrirVistaPrevia
             }
             disabled={
               cargando
             }
           >
-            <FileText
+            <Printer
               size={17}
             />
 
-            PDF
+            Imprimir / PDF
           </button>
 
           <button
@@ -2057,22 +2013,6 @@ export default function VentasVendedor({
             Excel XLSX
           </button>
 
-          <button
-            type="button"
-            className="html"
-            onClick={
-              generarHTML
-            }
-            disabled={
-              cargando
-            }
-          >
-            <Globe2
-              size={17}
-            />
-
-            HTML
-          </button>
 
         </div>
 

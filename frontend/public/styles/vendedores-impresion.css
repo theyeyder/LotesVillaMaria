@@ -255,12 +255,6 @@ td.nombre {
 ========================================================= */
 
 @media print {
-  @page {
-    size: A4 landscape;
-
-    margin: 9mm;
-  }
-
   body {
     margin: 0;
     padding: 0;

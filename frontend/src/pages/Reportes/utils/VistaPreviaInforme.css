@@ -1,0 +1,48 @@
+button.pdf.lvm-reporte-imprimir {
+  background: #173f2e;
+  border: 1px solid #173f2e;
+  color: #fff;
+}
+.lvm-vista-informe {
+  box-sizing: border-box;
+  width: min(1420px, calc(100vw - 40px));
+  height: min(920px, calc(100vh - 40px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #d5ddd6;
+  border-radius: 14px;
+  background: #fff;
+  color: #25352b;
+  box-shadow: 0 20px 70px #14271c40;
+  font-family: Arial, Helvetica, sans-serif;
+  overflow: hidden;
+}
+.lvm-vista-informe[open] { display: flex; flex-direction: column; }
+.lvm-vista-informe::backdrop { background: #12251c99; }
+.lvm-vista-informe-cabecera {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 16px 20px; border-bottom: 1px solid #e0e6e1;
+}
+.lvm-vista-informe-cabecera h2 { font-size: 19px; margin: 0 0 4px; color: #173f2e; }
+.lvm-vista-informe-cabecera p { font-size: 12px; margin: 0; color: #526358; }
+.lvm-vista-informe-barra { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 20px; border-bottom: 1px solid #e0e6e1; }
+.lvm-vista-informe button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 14px; min-height: 36px; border-radius: 7px;
+  background: #fff; color: #173f2e; border: 1px solid #cbd8ce;
+  font: 600 13px Arial, Helvetica, sans-serif; cursor: pointer;
+}
+.lvm-vista-informe button.lvm-vista-informe-primario { background: #173f2e; border-color: #173f2e; color: #fff; }
+.lvm-vista-informe button.lvm-vista-informe-x { border: 0; padding: 6px; }
+.lvm-vista-informe button:hover:not(:disabled) { filter: brightness(.94); }
+.lvm-vista-informe button:disabled { opacity: .5; cursor: wait; }
+.lvm-vista-informe button:focus-visible { outline: 2px solid #b58d43; outline-offset: 2px; }
+.lvm-vista-informe-mensaje { font-size: 12px; color: #526358; }
+.lvm-vista-informe-documento { display: block; flex: 1; width: 100%; min-height: 0; border: 0; background: #e8ece9; }
+@media (max-width: 600px) {
+  .lvm-vista-informe { width: calc(100vw - 12px); height: calc(100vh - 12px); border-radius: 8px; }
+  .lvm-vista-informe-cabecera, .lvm-vista-informe-barra { padding: 10px; }
+  .lvm-vista-informe-cabecera h2 { font-size: 16px; }
+}

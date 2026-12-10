@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
   useMemo,
@@ -791,7 +792,7 @@ export default function Cuotas() {
               .cliente-section {
                 margin-bottom: 30px;
 
-                page-break-inside: avoid;
+                page-break-inside: auto;
               }
 
               .cliente-header {
@@ -937,11 +938,6 @@ export default function Cuotas() {
               }
 
               @media print {
-                @page {
-                  size: A4 landscape;
-                  margin: 10mm;
-                }
-
                 body {
                   padding: 0;
                 }
@@ -952,13 +948,14 @@ export default function Cuotas() {
 
                 .cliente-section {
                   page-break-inside:
-                    avoid;
+                    auto;
                 }
               }
             </style>
+            <style>${estilosImpresionLVM}</style>
           </head>
 
-          <body>
+          <body class="lvm-impresion lvm-cuotas">
 
             <div class="print-actions">
               <button

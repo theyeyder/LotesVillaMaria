@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../../styles/impresion.css?raw";
 import {
   crearNombreArchivo,
   escaparHTML,
@@ -51,6 +52,8 @@ const normalizarColumnas = (
         tipo:
           columna.tipo ||
           "texto",
+
+        ancho: Number(columna.anchoPDF || columna.ancho) || 0,
       };
     }
   );
@@ -270,6 +273,8 @@ export const exportarHTML = ({
   columnas = [],
   filas = [],
   descargar = false,
+  imprimir = false,
+  vistaPrevia = false,
 }) => {
   try {
     const columnasNormalizadas =
@@ -418,6 +423,15 @@ export const exportarHTML = ({
     /* =====================================================
        ENCABEZADOS TABLA
     ===================================================== */
+
+    // Respeta las proporciones que ya definían los informes para sus columnas.
+    const pesos = columnasNormalizadas.map((columna) => {
+      const moneda = columna.tipo.startsWith("moneda");
+      const base = columna.ancho > 0 ? columna.ancho : moneda ? 22 : 18;
+      return Math.max(moneda ? 21 : 12, base);
+    });
+    const pesoTotal = pesos.reduce((total, peso) => total + peso, 0) || 1;
+    const columnasHTML = pesos.map((peso) => `<col style="width:${(100 * peso / pesoTotal).toFixed(4)}%">`).join("");
 
     const encabezadosHTML =
       columnasNormalizadas
@@ -982,8 +996,7 @@ export const exportarHTML = ({
             font-size: 9px;
           }
 
-          @media
-          (
+          @media screen and (
             max-width:
               900px
           ) {
@@ -1011,12 +1024,6 @@ export const exportarHTML = ({
           }
 
           @media print {
-
-            @page {
-              size: A4 landscape;
-
-              margin: 7mm;
-            }
 
             body {
               padding: 0;
@@ -1108,10 +1115,38 @@ export const exportarHTML = ({
 
         </style>
 
+        <style>${estilosImpresionLVM}</style>
+        <style>
+          /* Estilo exclusivo de los informes; no fija papel, márgenes ni orientación. */
+          @media screen {
+            body.lvm-exportarhtml { padding: 16px; background: #e8ece9; }
+            .lvm-exportarhtml .reporte { padding: 20px; border-radius: 3px; max-width: 1320px; }
+            .lvm-exportarhtml .encabezado { padding: 0 0 12px; background: #fff; color: #173f2e; border-bottom: 2px solid #173f2e; }
+            .lvm-exportarhtml .encabezado-top { align-items: center; }
+            .lvm-exportarhtml .empresa, .lvm-exportarhtml .titulo h1 { color: #173f2e; }
+            .lvm-exportarhtml .empresa-sub, .lvm-exportarhtml .titulo p { color: #53665a; }
+            .lvm-exportarhtml .contenido { padding: 0; }
+            .lvm-exportarhtml .filtros, .lvm-exportarhtml .resumen { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+            .lvm-exportarhtml table { min-width: ${Math.max(540, columnasNormalizadas.length * 76)}px; }
+            .lvm-exportarhtml th, .lvm-exportarhtml td { padding: 6px; font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+            .lvm-exportarhtml .pie { padding: 8px 0; background: #fff; flex-wrap: wrap; }
+          }
+          @media print {
+            .lvm-exportarhtml .encabezado-top { align-items: center; }
+            .lvm-exportarhtml .filtros, .lvm-exportarhtml .resumen { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); }
+            .lvm-exportarhtml .filtro strong, .lvm-exportarhtml .resumen-card strong { overflow-wrap: anywhere; }
+            .lvm-exportarhtml .pie { flex-wrap: wrap; background: #fff; }
+          }
+          @media print and (max-width: 850px) {
+            .lvm-exportarhtml .tabla-ancha :is(th, td) { font-size: 7pt !important; padding: 2px !important; }
+          }
+        </style>
+
       </head>
 
-      <body>
+      <body class="lvm-impresion lvm-exportarhtml">
 
+        ${vistaPrevia ? "" : `
         <div class="acciones">
 
           <button
@@ -1122,6 +1157,8 @@ export const exportarHTML = ({
           </button>
 
         </div>
+
+        `}
 
         <main class="reporte">
 
@@ -1197,7 +1234,8 @@ export const exportarHTML = ({
 
             <div class="tabla-wrapper">
 
-              <table>
+              <table class="${columnasNormalizadas.length >= 10 ? "tabla-ancha" : ""}">
+                <colgroup>${columnasHTML}</colgroup>
 
                 <thead>
 
@@ -1250,6 +1288,8 @@ export const exportarHTML = ({
        DESCARGAR .HTML
     ===================================================== */
 
+    if (vistaPrevia) return html;
+
     if (
       descargar
     ) {
@@ -1288,6 +1328,15 @@ export const exportarHTML = ({
     );
 
     ventana.document.close();
+
+    // La ventana conserva su botón Imprimir si el navegador no abre
+    // automáticamente la vista previa. No se fija el tamaño ni la orientación.
+    if (imprimir) {
+      ventana.focus();
+      ventana.setTimeout(() => {
+        if (!ventana.closed) ventana.print();
+      }, 150);
+    }
 
     return true;
   } catch (error) {

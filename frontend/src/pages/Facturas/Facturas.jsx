@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
   useMemo,
@@ -1011,11 +1012,6 @@ export default function Facturas({
 
             @media print {
 
-              @page {
-                size: A4;
-                margin: 10mm;
-              }
-
               body {
                 padding: 0;
 
@@ -1046,9 +1042,11 @@ export default function Facturas({
 
           </style>
 
+          <style>${estilosImpresionLVM}</style>
+
         </head>
 
-        <body>
+        <body class="lvm-impresion lvm-facturas">
 
           <div class="acciones">
 

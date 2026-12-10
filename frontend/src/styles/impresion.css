@@ -1,0 +1,150 @@
+/* Lotes Villa María — estándar de documentos e impresión.
+   Se inserta al final de los estilos de cada ventana de impresión.
+   Sin @page: papel, orientación y márgenes pertenecen al diálogo nativo.
+   El prefijo lvm-impresion evita cambios en las pantallas de la aplicación. */
+body.lvm-impresion {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #25352b;
+  min-width: 0;
+}
+.lvm-impresion *, .lvm-impresion *::before, .lvm-impresion *::after { box-sizing: border-box; }
+.lvm-impresion :is(.reporte, .documento, .clientes-impresion-pagina, .cartera-reporte, .comprobantes-reporte, .comprobante-documento, .reporte-contenedor) {
+  padding: 18px 22px;
+}
+.lvm-impresion :is(.reporte-header, .report-header, .clientes-impresion-cabecera, .cartera-reporte-header, .comprobantes-reporte-header, .comprobante-documento-header, .horas-print-header, .encabezado) {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  gap: 10px;
+}
+.lvm-impresion :is(.reporte-header, .report-header, .clientes-impresion-cabecera, .cartera-reporte-header, .comprobantes-reporte-header, .comprobante-documento-header, .horas-print-header, .encabezado) h1,
+.lvm-impresion .empresa { font-size: 19px; line-height: 1.2; }
+.lvm-impresion :is(.reporte-header, .report-header, .cartera-reporte-header, .comprobantes-reporte-header, .horas-print-header, .encabezado) h2 { font-size: 12px; line-height: 1.25; margin-top: 3px; }
+.lvm-impresion :is(.dato, .clientes-impresion-campo, .clientes-impresion-observaciones, .resumen-card, .filtro, .resumen-general > div, .vendedor-ficha > div, .comprobante-grid > div, .comprobante-detalle > div, .comprobante-saldos > div, .comprobante-numero, .resumen > div, .general-summary > div, .cartera-reporte-resumen > div, .comprobantes-reporte-resumen > div, .comprobante-documento-info > div, .comprobante-documento-secundario > div, .comprobante-documento-concepto, .comprobante-documento-valor, .comprobante-documento-observaciones, .codigo, .observaciones) {
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 5px 8px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.lvm-impresion :is(.dato, .clientes-impresion-campo, .resumen-card, .filtro, .resumen-general > div, .vendedor-ficha > div, .comprobante-grid > div, .comprobante-detalle > div, .comprobante-saldos > div, .resumen > div, .general-summary > div, .cartera-reporte-resumen > div, .comprobantes-reporte-resumen > div, .comprobante-documento-info > div, .comprobante-documento-secundario > div) span {
+  font-size: 9px;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+.lvm-impresion :is(.dato, .clientes-impresion-campo, .resumen-card, .filtro, .resumen-general > div, .vendedor-ficha > div, .comprobante-grid > div, .comprobante-detalle > div, .comprobante-saldos > div, .resumen > div, .general-summary > div, .cartera-reporte-resumen > div, .comprobantes-reporte-resumen > div, .comprobante-documento-info > div, .comprobante-documento-secundario > div) strong {
+  font-size: 12px;
+  line-height: 1.25;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.lvm-impresion :is(.venta-ficha, .lote-unico, .ficha, .datos, .datos-grid, .clientes-impresion-grid, .resumen, .resumen-general, .general-summary, .vendedor-ficha, .comprobante-grid, .comprobante-detalle, .comprobante-saldos, .cartera-reporte-filtros, .cartera-reporte-resumen, .comprobantes-reporte-filtros, .comprobantes-reporte-resumen, .comprobante-documento-info, .comprobante-documento-secundario, .filtros, .financiacion, .cliente-totales) { gap: 5px; }
+.lvm-impresion :is(.venta-ficha, .lote-unico) .dato { min-height: 0; }
+.lvm-impresion .financiacion { padding: 5px; margin-top: 0; }
+.lvm-impresion :is(.resumen, .resumen-general, .general-summary, .filtros, .clientes-impresion-seccion, .cliente-section) { margin-bottom: 10px; }
+.lvm-impresion :is(.seccion, .comprobante-seccion, .comprobante-documento-info, .comprobante-documento-secundario, .comprobante-documento-concepto, .comprobante-documento-valor, .comprobante-documento-observaciones, .datos, .resumen) { margin-top: 8px; }
+.lvm-impresion :is(h3, .seccion-titulo, .clientes-impresion-seccion-titulo) { font-size: 12px; margin-bottom: 5px; }
+.lvm-impresion .cliente-header { padding: 6px 8px; }
+.lvm-impresion .cliente-totales { padding: 5px 8px; }
+.lvm-impresion .contenido { padding: 12px 16px; }
+.lvm-impresion .sin-registros { height: auto; padding: 12px; }
+.lvm-impresion .sin-cuotas { padding: 8px; }
+.lvm-impresion :is(.firmas, .comprobante-documento-footer) { margin-top: 28px; gap: 28px; }
+.lvm-impresion .firma-linea { height: 24px; }
+.lvm-impresion .firma { padding-top: 6px; }
+.lvm-impresion.lvm-facturas .firma { padding-top: 22px; }
+.lvm-impresion .comprobante-documento-valor strong { font-size: 19px; }
+.lvm-impresion :is(.valor-principal, .comprobante-numero, .codigo) strong { font-size: 14px; }
+@media screen {
+  .lvm-impresion :is(.reporte:has(.venta-ficha), .reporte:has(.lote-unico), .reporte:has(.ficha), .reporte:has(.comprobante-numero), .clientes-impresion-pagina.individual, .documento:has(.firmas)) { max-width: 860px; }
+}
+@media print {
+  html:has(body.lvm-impresion), body.lvm-impresion {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  body.lvm-impresion { color: #111; font-size: 9pt; }
+  .lvm-impresion :is(.acciones, .print-actions, .acciones-impresion, .clientes-impresion-acciones, .cartera-print-actions, .comprobantes-print-actions) { display: none !important; }
+  .lvm-impresion :is(.reporte, .documento, .clientes-impresion-pagina, .cartera-reporte, .comprobantes-reporte, .comprobantes-print-contenedor, .comprobante-documento, .reporte-contenedor) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .lvm-impresion :is(.reporte-header, .report-header, .clientes-impresion-cabecera, .cartera-reporte-header, .comprobantes-reporte-header, .comprobante-documento-header, .horas-print-header, .encabezado) {
+    margin: 0 0 8px !important;
+    padding: 0 0 6px !important;
+    border-bottom: 1px solid #333 !important;
+    background: #fff !important;
+    color: #111 !important;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  .lvm-impresion :is(.reporte-header, .horas-print-header)::after { display: none !important; }
+  .lvm-impresion :is(.reporte-header, .report-header, .clientes-impresion-cabecera, .cartera-reporte-header, .comprobantes-reporte-header, .comprobante-documento-header, .horas-print-header, .encabezado) :is(h1,h2,p,span,strong) { color: #111 !important; }
+  .lvm-impresion :is(.reporte-header, .report-header, .clientes-impresion-cabecera, .cartera-reporte-header, .comprobantes-reporte-header, .comprobante-documento-header, .horas-print-header, .encabezado) h1,
+  .lvm-impresion .empresa { font-size: 14pt !important; }
+  .lvm-impresion :is(.reporte-header, .report-header, .cartera-reporte-header, .comprobantes-reporte-header, .horas-print-header, .encabezado) h2:not(.empresa) { font-size: 10pt !important; }
+  .lvm-impresion :is(h3, .seccion-titulo, .clientes-impresion-seccion-titulo, .cliente-header) { break-after: avoid; }
+  .lvm-impresion :is(.dato, .clientes-impresion-campo, .clientes-impresion-observaciones, .resumen-card, .filtro, .resumen-general > div, .vendedor-ficha > div, .comprobante-grid > div, .comprobante-detalle > div, .comprobante-saldos > div, .comprobante-numero, .resumen > div, .general-summary > div, .cartera-reporte-resumen > div, .comprobantes-reporte-resumen > div, .comprobante-documento-info > div, .comprobante-documento-secundario > div, .comprobante-documento-concepto, .comprobante-documento-valor, .comprobante-documento-observaciones, .codigo, .observaciones) {
+    min-height: 0 !important;
+    padding: 4px 6px !important;
+    border: 1px solid #bbb !important;
+    background: #fff !important;
+    color: #111 !important;
+    break-inside: avoid;
+  }
+  .lvm-impresion :is(.dato, .clientes-impresion-campo, .resumen-card, .filtro, .resumen-general > div, .vendedor-ficha > div, .comprobante-grid > div, .comprobante-detalle > div, .comprobante-saldos > div, .resumen > div, .general-summary > div, .cartera-reporte-resumen > div, .comprobantes-reporte-resumen > div, .comprobante-documento-info > div, .comprobante-documento-secundario > div) span { font-size: 7pt !important; color: #333 !important; }
+  .lvm-impresion :is(.dato, .clientes-impresion-campo, .resumen-card, .filtro, .resumen-general > div, .vendedor-ficha > div, .comprobante-grid > div, .comprobante-detalle > div, .comprobante-saldos > div, .resumen > div, .general-summary > div, .cartera-reporte-resumen > div, .comprobantes-reporte-resumen > div, .comprobante-documento-info > div, .comprobante-documento-secundario > div) strong { font-size: 9pt !important; color: #111 !important; }
+  .lvm-impresion :is(.financiacion, .cliente-totales) { background: #fff !important; }
+  .lvm-impresion :is(.tabla-wrapper, .clientes-impresion-tabla-wrapper, .contenido, .cliente-section, .horas-print-operarios, .horas-print-detalle) { overflow: visible !important; min-width: 0 !important; max-width: 100% !important; break-inside: auto !important; }
+  .lvm-impresion .contenido { padding: 0 !important; }
+  .lvm-impresion table { width: 100% !important; min-width: 0 !important; max-width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; overflow: visible !important; break-inside: auto !important; }
+  .lvm-impresion thead { display: table-header-group !important; }
+  .lvm-impresion tfoot { display: table-footer-group !important; }
+  .lvm-impresion tr { break-inside: avoid; page-break-inside: avoid; }
+  .lvm-impresion :is(th,td) { font-size: 8pt !important; line-height: 1.2 !important; padding: 3px 3px !important; min-width: 0 !important; white-space: normal !important; overflow-wrap: anywhere !important; word-break: normal !important; border: 1px solid #aaa !important; color: #111 !important; }
+  .lvm-impresion :is(th,td) * { min-width: 0 !important; max-width: 100% !important; font-size: inherit !important; white-space: normal !important; overflow-wrap: anywhere !important; overflow: visible !important; text-overflow: clip !important; color: inherit !important; }
+  .lvm-impresion th { background: #eee !important; color: #111 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .lvm-impresion tbody td { background: #fff !important; }
+  .lvm-impresion tfoot td { background: #eee !important; color: #111 !important; font-weight: bold; }
+  .lvm-impresion :is(.firmas, .comprobante-documento-footer) { break-inside: avoid; }
+  .lvm-impresion :is(.pie, .clientes-impresion-pie) { padding: 6px 0; break-inside: avoid; }
+}
+
+/* La fila financiera de la venta contiene cuatro datos; se evita una fila vacía. */
+.lvm-impresion .venta-ficha { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.lvm-impresion .venta-ficha > .dato { grid-column: span 4; }
+.lvm-impresion .venta-ficha > .dato:nth-child(n+10):nth-child(-n+13) { grid-column: span 3; }
+.lvm-impresion .venta-ficha > .venta-observacion { grid-column: 1 / -1; }
+@media screen and (max-width: 560px) {
+  .lvm-impresion .venta-ficha > .dato { grid-column: span 6; }
+  .lvm-impresion .venta-ficha > .dato:nth-child(n+10):nth-child(-n+13) { grid-column: span 6; }
+  .lvm-impresion .venta-ficha > .venta-observacion { grid-column: 1 / -1; }
+}
+@media print {
+  .lvm-impresion :is(.comprobante-documento-info, .comprobante-documento-secundario, .comprobante-documento-footer) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lvm-impresion :is(.cartera-reporte-filtros, .comprobantes-reporte-filtros) > span,
+  .lvm-impresion .horas-print-info > p { padding: 4px 6px; overflow-wrap: anywhere; min-width: 0; }
+  .lvm-impresion .horas-print-header h2 { margin-bottom: 6px; }
+  .lvm-impresion .horas-print-info { gap: 5px; margin-top: 6px; }
+  .lvm-impresion :is(.horas-print-operarios, .horas-print-detalle) { margin-top: 8px !important; }
+}

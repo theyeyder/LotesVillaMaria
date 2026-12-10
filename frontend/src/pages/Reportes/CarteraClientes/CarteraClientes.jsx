@@ -9,8 +9,7 @@ import {
   CalendarDays,
   CircleDollarSign,
   FileSpreadsheet,
-  FileText,
-  Globe2,
+  Printer,
   List,
   RefreshCw,
   Search,
@@ -28,7 +27,7 @@ import {
 } from "../../../services/reportes/carteraClientes.service";
 
 import exportarExcel from "../utils/exportarExcel";
-import exportarPDF from "../utils/exportarPDF";
+import VistaPreviaInforme from "../utils/VistaPreviaInforme";
 import exportarHTML from "../utils/exportarHTML";
 
 import {
@@ -55,6 +54,7 @@ const REGISTROS_POR_PAGINA =
 export default function CarteraClientes({
   onVolver,
 }) {
+  const [vistaPreviaInforme, setVistaPreviaInforme] = useState(null);
   /* =======================================================
      ESTADOS GENERALES
   ======================================================= */
@@ -1407,62 +1407,14 @@ export default function CarteraClientes({
           ? "success"
           : "error"
       );
+      return correcto;
     };
 
-  /* =======================================================
-     EXPORTAR PDF
-  ======================================================= */
+  /* Vista previa e impresión nativa */
 
-  const generarPDF =
+  const abrirVistaPrevia =
     () => {
-      const correcto =
-        exportarPDF({
-          titulo:
-            "Cartera por cliente",
-
-          subtitulo:
-            vista ===
-            "detalle"
-              ? "Detalle de ventas, saldos, cuotas pendientes y vencidas"
-              : "Resumen consolidado de cartera por cliente",
-
-          nombreArchivo:
-            "CarteraPorCliente",
-
-          resumen:
-            resumenExportacion,
-
-          filtros:
-            filtrosExportacion,
-
-          columnas:
-            columnasExportacion,
-
-          filas:
-            filasExportacion,
-
-          orientacion:
-            "landscape",
-        });
-
-      mostrarToast(
-        correcto
-          ? "Informe PDF generado correctamente."
-          : "No fue posible generar el PDF.",
-
-        correcto
-          ? "success"
-          : "error"
-      );
-    };
-
-  /* =======================================================
-     EXPORTAR HTML
-  ======================================================= */
-
-  const generarHTML =
-    () => {
-      const correcto =
+      const html =
         exportarHTML({
           titulo:
             "Cartera por cliente",
@@ -1488,18 +1440,15 @@ export default function CarteraClientes({
           filas:
             filasExportacion,
 
-          descargar:
-            false,
+          vistaPrevia: true,
         });
 
-      if (
-        !correcto
-      ) {
-        mostrarToast(
-          "El navegador bloqueó la ventana del informe HTML.",
-          "error"
-        );
+      if (!html) {
+        mostrarToast("No fue posible preparar la vista previa del informe.", "error");
+        return;
       }
+      // Conserva los filtros y datos de esta misma vista para Excel.
+      setVistaPreviaInforme({ html, descargarExcel: generarExcel });
     };
 
   /* =======================================================
@@ -1508,6 +1457,13 @@ export default function CarteraClientes({
 
   return (
     <div className="cartera-clientes-reporte">
+      {vistaPreviaInforme && (
+        <VistaPreviaInforme
+          html={vistaPreviaInforme.html}
+          onExcel={vistaPreviaInforme.descargarExcel}
+          onCerrar={() => setVistaPreviaInforme(null)}
+        />
+      )}
 
       {/* ===================================================
           TOAST
@@ -2061,19 +2017,19 @@ export default function CarteraClientes({
 
           <button
             type="button"
-            className="pdf"
+            className="pdf lvm-reporte-imprimir"
             onClick={
-              generarPDF
+              abrirVistaPrevia
             }
             disabled={
               cargando
             }
           >
-            <FileText
+            <Printer
               size={17}
             />
 
-            PDF
+            Imprimir / PDF
           </button>
 
           <button
@@ -2093,22 +2049,6 @@ export default function CarteraClientes({
             Excel XLSX
           </button>
 
-          <button
-            type="button"
-            className="html"
-            onClick={
-              generarHTML
-            }
-            disabled={
-              cargando
-            }
-          >
-            <Globe2
-              size={17}
-            />
-
-            HTML
-          </button>
 
         </div>
 

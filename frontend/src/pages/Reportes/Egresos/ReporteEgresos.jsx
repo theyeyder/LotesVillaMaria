@@ -11,8 +11,7 @@ import {
   Banknote,
   CalendarDays,
   FileSpreadsheet,
-  FileText,
-  Globe2,
+  Printer,
   List,
   RefreshCw,
   Search,
@@ -28,7 +27,7 @@ import {
 } from "../../../services/reportes/egresosReporte.service";
 
 import exportarExcel from "../utils/exportarExcel";
-import exportarPDF from "../utils/exportarPDF";
+import VistaPreviaInforme from "../utils/VistaPreviaInforme";
 import exportarHTML from "../utils/exportarHTML";
 
 import {
@@ -55,6 +54,7 @@ const REGISTROS_POR_PAGINA =
 export default function ReporteEgresos({
   onVolver,
 }) {
+  const [vistaPreviaInforme, setVistaPreviaInforme] = useState(null);
   /* =======================================================
      ESTADOS GENERALES
   ======================================================= */
@@ -1376,62 +1376,14 @@ export default function ReporteEgresos({
           ? "success"
           : "error"
       );
+      return correcto;
     };
 
-  /* =======================================================
-     PDF
-  ======================================================= */
+  /* Vista previa e impresión nativa */
 
-  const generarPDF =
+  const abrirVistaPrevia =
     () => {
-      const correcto =
-        exportarPDF({
-          titulo:
-            "Informe de egresos",
-
-          subtitulo:
-            vista ===
-            "detalle"
-              ? "Detalle de egresos, beneficiarios y movimientos"
-              : "Resumen consolidado por tipo de egreso",
-
-          nombreArchivo:
-            "InformeEgresos",
-
-          resumen:
-            resumenExportacion,
-
-          filtros:
-            filtrosExportacion,
-
-          columnas:
-            columnasExportacion,
-
-          filas:
-            filasExportacion,
-
-          orientacion:
-            "landscape",
-        });
-
-      mostrarToast(
-        correcto
-          ? "Informe PDF generado correctamente."
-          : "No fue posible generar el PDF.",
-
-        correcto
-          ? "success"
-          : "error"
-      );
-    };
-
-  /* =======================================================
-     HTML
-  ======================================================= */
-
-  const generarHTML =
-    () => {
-      const correcto =
+      const html =
         exportarHTML({
           titulo:
             "Informe de egresos",
@@ -1457,18 +1409,15 @@ export default function ReporteEgresos({
           filas:
             filasExportacion,
 
-          descargar:
-            false,
+          vistaPrevia: true,
         });
 
-      if (
-        !correcto
-      ) {
-        mostrarToast(
-          "El navegador bloqueó la ventana del informe HTML.",
-          "error"
-        );
+      if (!html) {
+        mostrarToast("No fue posible preparar la vista previa del informe.", "error");
+        return;
       }
+      // Conserva los filtros y datos de esta misma vista para Excel.
+      setVistaPreviaInforme({ html, descargarExcel: generarExcel });
     };
 
   /* =======================================================
@@ -1477,6 +1426,13 @@ export default function ReporteEgresos({
 
   return (
     <div className="reporte-egresos">
+      {vistaPreviaInforme && (
+        <VistaPreviaInforme
+          html={vistaPreviaInforme.html}
+          onExcel={vistaPreviaInforme.descargarExcel}
+          onCerrar={() => setVistaPreviaInforme(null)}
+        />
+      )}
 
       {toast && (
         <Toast
@@ -2060,19 +2016,19 @@ export default function ReporteEgresos({
 
           <button
             type="button"
-            className="pdf"
+            className="pdf lvm-reporte-imprimir"
             onClick={
-              generarPDF
+              abrirVistaPrevia
             }
             disabled={
               cargando
             }
           >
-            <FileText
+            <Printer
               size={17}
             />
 
-            PDF
+            Imprimir / PDF
           </button>
 
           <button
@@ -2092,22 +2048,6 @@ export default function ReporteEgresos({
             Excel XLSX
           </button>
 
-          <button
-            type="button"
-            className="html"
-            onClick={
-              generarHTML
-            }
-            disabled={
-              cargando
-            }
-          >
-            <Globe2
-              size={17}
-            />
-
-            HTML
-          </button>
 
         </div>
 

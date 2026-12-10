@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import exportarHTML from "./exportarHTML";
 
 import {
   crearNombreArchivo,
@@ -971,7 +972,7 @@ const agregarPiePaginas = (
    EXPORTAR PDF
 ========================================================= */
 
-export const exportarPDF = ({
+const descargarPDF = ({
   titulo = "Reporte",
   subtitulo = "",
   nombreArchivo = "",
@@ -1090,13 +1091,27 @@ export const exportarPDF = ({
             )
         );
 
+      const pesos = columnasNormalizadas.map((columna) => {
+        const ancho = Number(columna.ancho);
+        return Number.isFinite(ancho) && ancho > 0 ? ancho : 20;
+      });
+      const totalPesos = pesos.reduce((total, peso) => total + peso, 0);
+      const anchoTabla = doc.internal.pageSize.getWidth() - 16;
+      const estilosColumnas = Object.fromEntries(
+        pesos.map((peso, indice) => [indice, {
+          cellWidth: anchoTabla * peso / totalPesos,
+        }])
+      );
+
       autoTable(
         doc,
         {
+          ...(orientacionFinal === "portrait" ? { columnStyles: estilosColumnas } : {}),
           startY:
             y,
 
           margin: {
+            top: 10,
             left:
               8,
 
@@ -1320,5 +1335,87 @@ export const exportarPDF = ({
     return false;
   }
 };
+
+/* =========================================================
+   OPCIONES DE PDF E IMPRESIÓN NATIVA (todos los informes)
+   true: PDF descargado; false: error; null: cancelado o vista abierta.
+========================================================= */
+export const exportarPDF = (opciones = {}) => new Promise((resolver) => {
+  if (document.getElementById("lvm-opciones-pdf")) {
+    resolver(null);
+    return;
+  }
+
+  const dialogo = document.createElement("dialog");
+  dialogo.id = "lvm-opciones-pdf";
+  dialogo.setAttribute("aria-labelledby", "lvm-opciones-pdf-titulo");
+  dialogo.innerHTML = `
+    <style>
+      #lvm-opciones-pdf { box-sizing: border-box; width: min(480px, calc(100vw - 32px));
+        max-height: calc(100vh - 32px); overflow: auto; margin: auto; padding: 24px;
+        border: 1px solid #d9d3c6; border-radius: 14px; background: #fff;
+        color: #25352b; font: 14px/1.45 Arial, sans-serif; box-shadow: 0 12px 40px #0003; }
+      #lvm-opciones-pdf::backdrop { background: #14271fb3; }
+      #lvm-opciones-pdf h2 { font-size: 20px; margin: 0 0 4px; color: #173f2e; }
+      #lvm-opciones-pdf p { margin: 0 0 14px; color: #59665e; }
+      #lvm-opciones-pdf .lvm-pdf-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      #lvm-opciones-pdf button { box-sizing: border-box; font: inherit; font-weight: 600;
+        padding: 12px; border: 1px solid #d9d3c6; border-radius: 8px; cursor: pointer;
+        color: #173f2e; background: #f8f6ef; text-align: center; min-height: 44px; }
+      #lvm-opciones-pdf button:hover { border-color: #a17d3a; background: #f5edd8; }
+      #lvm-opciones-pdf button:focus-visible { outline: 2px solid #a17d3a; outline-offset: 2px; }
+      #lvm-opciones-pdf button small { display: block; font-weight: 400; margin-top: 3px; }
+      #lvm-opciones-pdf .lvm-pdf-imprimir { width: 100%; margin: 16px 0 8px;
+        background: #173f2e; color: white; border-color: #173f2e; }
+      #lvm-opciones-pdf .lvm-pdf-imprimir:hover { background: #2f6b4a; }
+      #lvm-opciones-pdf .lvm-pdf-cancelar { width: 100%; margin-top: 4px; background: #fff; }
+      #lvm-opciones-pdf .lvm-pdf-nota { font-size: 12px; margin-bottom: 10px; }
+    </style>
+    <h2 id="lvm-opciones-pdf-titulo">Exportar informe PDF</h2>
+    <p id="lvm-opciones-pdf-nombre"></p>
+    <p>Elige la orientación para descargar el PDF (A4).</p>
+    <div class="lvm-pdf-opciones">
+      <button type="button" data-accion="portrait">Vertical<small>Descargar PDF</small></button>
+      <button type="button" data-accion="landscape">Horizontal<small>Descargar PDF</small></button>
+    </div>
+    <button type="button" class="lvm-pdf-imprimir" data-accion="imprimir">Imprimir / Guardar como PDF</button>
+    <p class="lvm-pdf-nota">Abre la impresión del navegador para elegir orientación, papel, márgenes y escala. Para tablas anchas se recomienda horizontal.</p>
+    <button type="button" class="lvm-pdf-cancelar" data-accion="cancelar">Cancelar</button>
+  `;
+  dialogo.querySelector("#lvm-opciones-pdf-nombre").textContent = opciones.titulo || "Reporte";
+  let finalizado = false;
+  const finalizar = (resultado) => {
+    if (finalizado) return;
+    finalizado = true;
+    if (dialogo.open) dialogo.close();
+    dialogo.remove();
+    resolver(resultado);
+  };
+  dialogo.addEventListener("cancel", (evento) => {
+    evento.preventDefault();
+    finalizar(null);
+  });
+  dialogo.addEventListener("close", () => finalizar(null));
+  dialogo.querySelectorAll("button[data-accion]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      if (finalizado) return;
+      const accion = boton.dataset.accion;
+      if (accion === "cancelar") return finalizar(null);
+      if (accion === "imprimir") {
+        // Ejecutar window.open dentro del clic para evitar bloqueos de ventanas.
+        const abierto = exportarHTML({ ...opciones, descargar: false, imprimir: true });
+        return finalizar(abierto ? null : false);
+      }
+      finalizar(descargarPDF({ ...opciones, orientacion: accion }));
+    });
+  });
+  try {
+    document.body.appendChild(dialogo);
+    dialogo.showModal();
+  } catch (error) {
+    console.error("No fue posible abrir las opciones PDF:", error);
+    finalizar(false);
+  }
+});
 
 export default exportarPDF;

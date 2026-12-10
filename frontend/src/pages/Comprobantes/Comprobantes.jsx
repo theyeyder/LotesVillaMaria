@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
   useMemo,
@@ -959,9 +960,11 @@ export default function Comprobantes() {
 
             ${obtenerEstilos()}
 
+            <style>${estilosImpresionLVM}</style>
+
           </head>
 
-          <body class="comprobantes-print-window">
+          <body class="lvm-impresion lvm-comprobantes comprobantes-print-window">
 
             <div class="comprobantes-print-actions">
 
@@ -1118,9 +1121,11 @@ export default function Comprobantes() {
 
             ${obtenerEstilos()}
 
+            <style>${estilosImpresionLVM}</style>
+
           </head>
 
-          <body class="comprobantes-print-window">
+          <body class="lvm-impresion lvm-comprobantes comprobantes-print-window">
 
             <div class="comprobantes-print-actions">
 

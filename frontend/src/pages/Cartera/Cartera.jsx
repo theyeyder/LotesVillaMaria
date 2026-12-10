@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
   useMemo,
@@ -819,9 +820,11 @@ export default function Cartera({
 
             ${obtenerEstilos()}
 
+            <style>${estilosImpresionLVM}</style>
+
           </head>
 
-          <body class="cartera-print-window">
+          <body class="lvm-impresion lvm-cartera cartera-print-window">
 
             <div class="cartera-print-actions">
 

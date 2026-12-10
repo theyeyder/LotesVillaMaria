@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
   useMemo,
@@ -1535,9 +1536,11 @@ export default function Comisiones() {
               href="${rutaEstilos}"
             />
 
+            <style>${estilosImpresionLVM}</style>
+
           </head>
 
-          <body>
+          <body class="lvm-impresion lvm-comisiones">
 
             <div class="acciones">
 

@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import { useEffect, useState } from "react";
 import {
   Plus,
@@ -1252,9 +1253,10 @@ export default function HorasMaquinaria() {
           </title>
 
           ${estilos}
+          <style>${estilosImpresionLVM}</style>
         </head>
 
-        <body class="horas-reporte-window">
+        <body class="lvm-impresion lvm-horasmaquinaria horas-reporte-window">
 
           <div class="acciones-impresion">
 

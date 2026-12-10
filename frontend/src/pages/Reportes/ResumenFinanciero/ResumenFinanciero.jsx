@@ -13,8 +13,7 @@ import {
   ChartNoAxesCombined,
   CircleDollarSign,
   FileSpreadsheet,
-  FileText,
-  Globe2,
+  Printer,
   List,
   RefreshCw,
   TrendingDown,
@@ -30,7 +29,7 @@ import {
 } from "../../../services/reportes/resumenFinanciero.service";
 
 import exportarExcel from "../utils/exportarExcel";
-import exportarPDF from "../utils/exportarPDF";
+import VistaPreviaInforme from "../utils/VistaPreviaInforme";
 import exportarHTML from "../utils/exportarHTML";
 
 import {
@@ -55,6 +54,7 @@ const REGISTROS_POR_PAGINA = 8;
 export default function ResumenFinanciero({
   onVolver,
 }) {
+  const [vistaPreviaInforme, setVistaPreviaInforme] = useState(null);
   /* =======================================================
      ESTADOS
   ======================================================= */
@@ -1033,62 +1033,14 @@ export default function ResumenFinanciero({
           ? "success"
           : "error"
       );
+      return correcto;
     };
 
-  /* =======================================================
-     PDF
-  ======================================================= */
+  /* Vista previa e impresión nativa */
 
-  const generarPDF =
+  const abrirVistaPrevia =
     () => {
-      const correcto =
-        exportarPDF({
-          titulo:
-            "Resumen financiero",
-
-          subtitulo:
-            vista ===
-            "egresos"
-              ? "Composición consolidada de egresos"
-              : "Evolución mensual de ventas, recaudo y egresos",
-
-          nombreArchivo:
-            "ResumenFinanciero",
-
-          resumen:
-            resumenExportacion,
-
-          filtros:
-            filtrosExportacion,
-
-          columnas:
-            columnasExportacion,
-
-          filas:
-            filasExportacion,
-
-          orientacion:
-            "landscape",
-        });
-
-      mostrarToast(
-        correcto
-          ? "Informe PDF generado correctamente."
-          : "No fue posible generar el PDF.",
-
-        correcto
-          ? "success"
-          : "error"
-      );
-    };
-
-  /* =======================================================
-     HTML
-  ======================================================= */
-
-  const generarHTML =
-    () => {
-      const correcto =
+      const html =
         exportarHTML({
           titulo:
             "Resumen financiero",
@@ -1114,18 +1066,15 @@ export default function ResumenFinanciero({
           filas:
             filasExportacion,
 
-          descargar:
-            false,
+          vistaPrevia: true,
         });
 
-      if (
-        !correcto
-      ) {
-        mostrarToast(
-          "El navegador bloqueó la ventana del informe HTML.",
-          "error"
-        );
+      if (!html) {
+        mostrarToast("No fue posible preparar la vista previa del informe.", "error");
+        return;
       }
+      // Conserva los filtros y datos de esta misma vista para Excel.
+      setVistaPreviaInforme({ html, descargarExcel: generarExcel });
     };
 
   /* =======================================================
@@ -1134,6 +1083,13 @@ export default function ResumenFinanciero({
 
   return (
     <div className="resumen-financiero">
+      {vistaPreviaInforme && (
+        <VistaPreviaInforme
+          html={vistaPreviaInforme.html}
+          onExcel={vistaPreviaInforme.descargarExcel}
+          onCerrar={() => setVistaPreviaInforme(null)}
+        />
+      )}
 
       {toast && (
         <Toast
@@ -1680,19 +1636,19 @@ export default function ResumenFinanciero({
 
           <button
             type="button"
-            className="pdf"
+            className="pdf lvm-reporte-imprimir"
             onClick={
-              generarPDF
+              abrirVistaPrevia
             }
             disabled={
               cargando
             }
           >
-            <FileText
+            <Printer
               size={17}
             />
 
-            PDF
+            Imprimir / PDF
           </button>
 
           <button
@@ -1712,22 +1668,6 @@ export default function ResumenFinanciero({
             Excel XLSX
           </button>
 
-          <button
-            type="button"
-            className="html"
-            onClick={
-              generarHTML
-            }
-            disabled={
-              cargando
-            }
-          >
-            <Globe2
-              size={17}
-            />
-
-            HTML
-          </button>
 
         </div>
 

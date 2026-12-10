@@ -320,11 +320,6 @@ tbody tr:nth-child(even) {
 ========================================================= */
 
 @media print {
-  @page {
-    size: A4 landscape;
-    margin: 9mm;
-  }
-
   html,
   body {
     width: 100%;

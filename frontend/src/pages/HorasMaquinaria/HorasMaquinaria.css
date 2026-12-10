@@ -2081,11 +2081,6 @@
 ========================================================= */
 
 @media print {
-  @page {
-    size: A4 landscape;
-    margin: 9mm;
-  }
-
   html,
   body.horas-reporte-window {
     width: 100% !important;
@@ -3687,12 +3682,6 @@ body.horas-reporte-window
 ========================================================= */
 
 @media print {
-
-  @page {
-    size: A4 landscape;
-
-    margin: 7mm;
-  }
 
   body.horas-reporte-window {
     background: #ffffff !important;

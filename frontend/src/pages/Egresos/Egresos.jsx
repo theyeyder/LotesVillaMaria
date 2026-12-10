@@ -1,3 +1,4 @@
+import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
 
   BadgeDollarSign,
@@ -541,11 +542,15 @@ export default function Egresos() {
 
 
 
+            <style>${estilosImpresionLVM}</style>
+
+
+
           </head>
 
 
 
-          <body>
+          <body class="lvm-impresion lvm-egresos">
 
 
 

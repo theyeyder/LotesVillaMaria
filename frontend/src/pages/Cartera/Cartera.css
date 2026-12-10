@@ -1411,12 +1411,6 @@ body.cartera-print-window {
 ========================================================= */
 
 @media print {
-  @page {
-    size: A4 landscape;
-
-    margin: 7mm;
-  }
-
   body.cartera-print-window {
     background: #ffffff !important;
 
