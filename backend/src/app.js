@@ -1,3 +1,4 @@
+import { instalarActualizacionEnVivo } from "./actualizacionEnVivo.js";
 import express from "express";
 import cors from "cors";
 import morgan from "morgan";
@@ -32,6 +33,8 @@ const app = express();
 ========================================================= */
 
 app.use(cors());
+
+instalarActualizacionEnVivo(app);
 
 app.use(express.json());
 

@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import { useEffect, useState } from "react";
 import {
@@ -490,19 +491,26 @@ export default function HorasMaquinaria() {
     }));
   };
 
-  const cargarMaquinarias = async () => {
+  const secuenciaEnVivo_cargarMaquinarias = useFiltrosEnVivo(0);
+  const cargarMaquinarias = async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarMaquinarias.current;
     try {
       const datos = await obtenerMaquinarias();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarMaquinarias.current) return;
 
       setMaquinarias(Array.isArray(datos) ? datos : []);
     } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarMaquinarias.current) return;
+        if (enSegundoPlano === true) throw error;
       console.error("Error cargando maquinaria:", error);
     }
   };
 
-  const cargarRegistros = async () => {
+  const secuenciaEnVivo_cargarRegistros = useFiltrosEnVivo(0);
+  const cargarRegistros = async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarRegistros.current;
     try {
-      setCargando(true);
+      if (enSegundoPlano !== true) setCargando(true);
       setError("");
 
       const params = {};
@@ -518,20 +526,25 @@ export default function HorasMaquinaria() {
       }
 
       const datos = await obtenerHorasMaquinaria(params);
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarRegistros.current) return;
 
       setRegistros(Array.isArray(datos) ? datos : []);
     } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarRegistros.current) return;
+        if (enSegundoPlano === true) throw error;
       console.error("Error cargando horas:", error);
 
       setError(error?.response?.data?.message || "No fue posible cargar las horas trabajadas.");
     } finally {
-      setCargando(false);
+      if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarRegistros.current) setCargando(false);
     }
   };
 
-  const cargarResumen = async () => {
+  const secuenciaEnVivo_cargarResumen = useFiltrosEnVivo(0);
+  const cargarResumen = async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarResumen.current;
     try {
-      setCargandoResumen(true);
+      if (enSegundoPlano !== true) setCargandoResumen(true);
 
       const params = {
         fecha: fechaReferencia,
@@ -542,6 +555,7 @@ export default function HorasMaquinaria() {
       }
 
       const datos = await obtenerResumenHoras(params);
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarResumen.current) return;
 
       setResumen({
         dia: {
@@ -577,6 +591,8 @@ export default function HorasMaquinaria() {
         },
       });
     } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarResumen.current) return;
+        if (enSegundoPlano === true) throw error;
       console.error("Error cargando resumen:", error);
 
       mostrarNotificacion(
@@ -584,11 +600,13 @@ export default function HorasMaquinaria() {
         "error"
       );
     } finally {
-      setCargandoResumen(false);
+      if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarResumen.current) setCargandoResumen(false);
     }
   };
 
-  const cargarResumenOperarios = async () => {
+  const secuenciaEnVivo_cargarResumenOperarios = useFiltrosEnVivo(0);
+  const cargarResumenOperarios = async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarResumenOperarios.current;
     try {
       const params = {
         fecha: fechaReferencia,
@@ -599,6 +617,7 @@ export default function HorasMaquinaria() {
       }
 
       const datos = await obtenerResumenOperarios(params);
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarResumenOperarios.current) return;
 
       setResumenOperarios(Array.isArray(datos?.operarios) ? datos.operarios : []);
       setTotalOperarios(
@@ -623,6 +642,8 @@ export default function HorasMaquinaria() {
         }
       );
     } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarResumenOperarios.current) return;
+        if (enSegundoPlano === true) throw error;
       console.error("Error cargando resumen por operario:", error);
     }
   };
@@ -630,6 +651,9 @@ export default function HorasMaquinaria() {
   useEffect(() => {
     cargarMaquinarias();
   }, []);
+
+  useActualizacionEnVivo(() => Promise.all([cargarMaquinarias(true), cargarRegistros(true), cargarResumen(true), cargarResumenOperarios(true)]), Boolean(cargando || cargandoResumen || guardando || modalAbierto || modalPagoAbierto || modalHistorialAbierto || modalEditarAbonoAbierto || modalEliminarMovimientoAbierto || guardandoPago || guardandoEdicion || eliminandoMovimiento));
+
 
   useEffect(() => {
     cargarRegistros();

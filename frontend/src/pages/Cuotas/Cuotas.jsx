@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
@@ -262,11 +263,14 @@ export default function Cuotas() {
      CARGAR CUOTAS
   ======================================================= */
 
+  const secuenciaEnVivo_cargarCuotas = useFiltrosEnVivo(0);
   const cargarCuotas =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarCuotas.current;
       try {
         const datos =
           await obtenerCuotas();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarCuotas.current) return;
 
         setCuotas(
           Array.isArray(
@@ -276,6 +280,8 @@ export default function Cuotas() {
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarCuotas.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando cuotas:",
           error
@@ -294,11 +300,14 @@ export default function Cuotas() {
      CARGAR RESUMEN
   ======================================================= */
 
+  const secuenciaEnVivo_cargarResumen = useFiltrosEnVivo(0);
   const cargarResumen =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarResumen.current;
       try {
         const datos =
           await obtenerResumenCuotas();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarResumen.current) return;
 
         setResumen({
           ...resumenInicial,
@@ -306,6 +315,8 @@ export default function Cuotas() {
           ...(datos || {}),
         });
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarResumen.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando resumen:",
           error
@@ -324,27 +335,28 @@ export default function Cuotas() {
      CARGAR TODO
   ======================================================= */
 
+  const secuenciaEnVivo_cargarTodo = useFiltrosEnVivo(0);
   const cargarTodo =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarTodo.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         await Promise.all([
-          cargarCuotas(),
-          cargarResumen(),
+          cargarCuotas(enSegundoPlano),
+          cargarResumen(enSegundoPlano),
         ]);
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarTodo.current) setCargando(false);
       }
     };
 
   useEffect(() => {
     cargarTodo();
   }, []);
+
+  useActualizacionEnVivo(() => cargarTodo(true), Boolean(cargando));
+
 
   /* =======================================================
      CLIENTES DISPONIBLES EN LAS CUOTAS

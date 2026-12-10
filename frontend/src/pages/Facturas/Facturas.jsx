@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
@@ -255,12 +256,12 @@ export default function Facturas({
      CARGAR DATOS REALES
   ========================================================= */
 
+  const secuenciaEnVivo_cargarDatos = useFiltrosEnVivo(0);
   const cargarDatos =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarDatos.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         const [
           datosVentas,
@@ -270,6 +271,7 @@ export default function Facturas({
             obtenerVentas(),
             obtenerCuotas(),
           ]);
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarDatos.current) return;
 
         setVentas(
           Array.isArray(
@@ -287,6 +289,8 @@ export default function Facturas({
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarDatos.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando facturas:",
           error
@@ -300,15 +304,16 @@ export default function Facturas({
           "error"
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarDatos.current) setCargando(false);
       }
     };
 
   useEffect(() => {
     cargarDatos();
   }, []);
+
+  useActualizacionEnVivo(() => cargarDatos(true), Boolean(cargando));
+
 
   /* =========================================================
      CONSTRUIR FACTURAS DESDE LAS VENTAS REALES

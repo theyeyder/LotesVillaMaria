@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../../services/useActualizacionEnVivo.js";
 import {
   useEffect,
   useMemo,
@@ -234,15 +235,14 @@ export default function ManzanasLotes({
      CARGAR INFORME
   ======================================================= */
 
+  const filtrosEnVivo = useFiltrosEnVivo({});
+  const secuenciaEnVivo_cargarInforme = useFiltrosEnVivo(0);
   const cargarInforme =
-    async (
-      filtros = {},
-      actualizarOpciones = false
-    ) => {
+    async (filtros = {}, actualizarOpciones = false, enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarInforme.current;
+      if (enSegundoPlano !== true) filtrosEnVivo.current = filtros;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         setError(
           ""
@@ -252,6 +252,7 @@ export default function ManzanasLotes({
           await obtenerReporteManzanasLotes(
             filtros
           );
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarInforme.current) return;
 
         const nuevasManzanas =
           Array.isArray(
@@ -374,10 +375,10 @@ export default function ManzanasLotes({
           );
         }
 
-        setPagina(
-          1
-        );
+        if (enSegundoPlano !== true) setPagina(1);
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarInforme.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando informe de manzanas y lotes:",
           error
@@ -398,9 +399,7 @@ export default function ManzanasLotes({
           "error"
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarInforme.current) setCargando(false);
       }
     };
 
@@ -414,6 +413,9 @@ export default function ManzanasLotes({
       true
     );
   }, []);
+
+  useActualizacionEnVivo(() => cargarInforme(filtrosEnVivo.current, Object.keys(filtrosEnVivo.current).length === 0, true), Boolean(cargando || vistaPreviaInforme));
+
 
   /* =======================================================
      APLICAR FILTROS

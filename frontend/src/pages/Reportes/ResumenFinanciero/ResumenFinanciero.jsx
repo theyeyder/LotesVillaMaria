@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../../services/useActualizacionEnVivo.js";
 import {
   useEffect,
   useMemo,
@@ -173,14 +174,14 @@ export default function ResumenFinanciero({
      CARGAR INFORME
   ======================================================= */
 
+  const filtrosEnVivo = useFiltrosEnVivo({});
+  const secuenciaEnVivo_cargarInforme = useFiltrosEnVivo(0);
   const cargarInforme =
-    async (
-      filtros = {}
-    ) => {
+    async (filtros = {}, enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarInforme.current;
+      if (enSegundoPlano !== true) filtrosEnVivo.current = filtros;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         setError(
           ""
@@ -190,6 +191,7 @@ export default function ResumenFinanciero({
           await obtenerResumenFinanciero(
             filtros
           );
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarInforme.current) return;
 
         setNota(
           respuesta?.nota ||
@@ -361,12 +363,12 @@ export default function ResumenFinanciero({
             ),
         });
 
-        setPagina(
-          1
-        );
+        if (enSegundoPlano !== true) setPagina(1);
       } catch (
         errorCargar
       ) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarInforme.current) return;
+        if (enSegundoPlano === true) throw errorCargar;
         console.error(
           "Error cargando resumen financiero:",
           errorCargar
@@ -387,9 +389,7 @@ export default function ResumenFinanciero({
           "error"
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarInforme.current) setCargando(false);
       }
     };
 
@@ -403,6 +403,9 @@ export default function ResumenFinanciero({
     },
     []
   );
+
+  useActualizacionEnVivo(() => cargarInforme(filtrosEnVivo.current, true), Boolean(cargando || vistaPreviaInforme));
+
 
   /* =======================================================
      APLICAR FILTROS

@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
@@ -300,12 +301,12 @@ export default function Comprobantes() {
      CARGAR COMPROBANTES
   ========================================================= */
 
+  const secuenciaEnVivo_cargarComprobantes = useFiltrosEnVivo(0);
   const cargarComprobantes =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarComprobantes.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         setError(
           ""
@@ -319,6 +320,7 @@ export default function Comprobantes() {
 
             hasta,
           });
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarComprobantes.current) return;
 
         setComprobantes(
           Array.isArray(
@@ -372,6 +374,8 @@ export default function Comprobantes() {
             ) || 0,
         });
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarComprobantes.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando comprobantes:",
           error
@@ -392,9 +396,7 @@ export default function Comprobantes() {
           "error"
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarComprobantes.current) setCargando(false);
       }
     };
 
@@ -412,6 +414,9 @@ export default function Comprobantes() {
       hasta,
     ]
   );
+
+  useActualizacionEnVivo(() => cargarComprobantes(true), Boolean(cargando || modalDetalleAbierto));
+
 
   useEffect(
     () => {

@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../../services/useActualizacionEnVivo.js";
 import {
   useEffect,
   useMemo,
@@ -294,15 +295,14 @@ export default function ReporteComisiones({
      CARGAR INFORME
   ======================================================= */
 
+  const filtrosEnVivo = useFiltrosEnVivo({});
+  const secuenciaEnVivo_cargarInforme = useFiltrosEnVivo(0);
   const cargarInforme =
-    async (
-      filtros = {},
-      actualizarOpciones = false
-    ) => {
+    async (filtros = {}, actualizarOpciones = false, enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarInforme.current;
+      if (enSegundoPlano !== true) filtrosEnVivo.current = filtros;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         setError(
           ""
@@ -312,6 +312,7 @@ export default function ReporteComisiones({
           await obtenerReporteComisiones(
             filtros
           );
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarInforme.current) return;
 
         const nuevosRegistros =
           Array.isArray(
@@ -416,10 +417,10 @@ export default function ReporteComisiones({
           );
         }
 
-        setPagina(
-          1
-        );
+        if (enSegundoPlano !== true) setPagina(1);
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarInforme.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando informe de comisiones:",
           error
@@ -440,9 +441,7 @@ export default function ReporteComisiones({
           "error"
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarInforme.current) setCargando(false);
       }
     };
 
@@ -456,6 +455,9 @@ export default function ReporteComisiones({
       true
     );
   }, []);
+
+  useActualizacionEnVivo(() => cargarInforme(filtrosEnVivo.current, Object.keys(filtrosEnVivo.current).length === 0, true), Boolean(cargando || vistaPreviaInforme));
+
 
   /* =======================================================
      APLICAR FILTROS

@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import {
   useEffect,
   useMemo,
@@ -222,12 +223,12 @@ export default function Dashboard({
      CARGAR DASHBOARD
   ========================================================= */
 
+  const secuenciaEnVivo_cargarDashboard = useFiltrosEnVivo(0);
   const cargarDashboard =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarDashboard.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         setError(
           ""
@@ -251,6 +252,7 @@ export default function Dashboard({
 
             obtenerMaquinarias(),
           ]);
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarDashboard.current) return;
 
         /* =========================
            CARTERA
@@ -393,6 +395,8 @@ export default function Dashboard({
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarDashboard.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando dashboard:",
           error
@@ -405,15 +409,16 @@ export default function Dashboard({
             "No fue posible cargar la información del dashboard."
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarDashboard.current) setCargando(false);
       }
     };
 
   useEffect(() => {
     cargarDashboard();
   }, []);
+
+  useActualizacionEnVivo(() => cargarDashboard(true), Boolean(cargando));
+
 
   /* =========================================================
      LOTES DISPONIBLES

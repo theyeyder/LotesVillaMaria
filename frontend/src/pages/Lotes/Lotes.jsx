@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
@@ -314,11 +315,14 @@ export default function Lotes() {
      CARGAR MANZANAS
   ======================================================= */
 
+  const secuenciaEnVivo_cargarManzanas = useFiltrosEnVivo(0);
   const cargarManzanas =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarManzanas.current;
       try {
         const datos =
           await obtenerManzanas();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarManzanas.current) return;
 
         setManzanas(
           Array.isArray(datos)
@@ -326,6 +330,8 @@ export default function Lotes() {
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarManzanas.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando manzanas:",
           error
@@ -344,15 +350,16 @@ export default function Lotes() {
      CARGAR LOTES
   ======================================================= */
 
+  const secuenciaEnVivo_cargarLotes = useFiltrosEnVivo(0);
   const cargarLotes =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarLotes.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         const datos =
           await obtenerLotes();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarLotes.current) return;
 
         const lista =
           Array.isArray(datos)
@@ -365,6 +372,8 @@ export default function Lotes() {
 
         return lista;
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarLotes.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando lotes:",
           error
@@ -379,9 +388,7 @@ export default function Lotes() {
 
         return [];
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarLotes.current) setCargando(false);
       }
     };
 
@@ -400,6 +407,9 @@ export default function Lotes() {
 
     cargarTodo();
   }, []);
+
+  useActualizacionEnVivo(() => Promise.all([cargarManzanas(true), cargarLotes(true)]), Boolean(cargando || guardandoManzana || guardandoLote || modalManzanaAbierto || modalLoteAbierto || modalEliminarVentaAbierto || procesandoEliminacion));
+
 
   /* =======================================================
      SELECCIONAR PRIMERA MANZANA

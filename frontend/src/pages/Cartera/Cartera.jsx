@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
@@ -232,12 +233,12 @@ export default function Cartera({
      por cada tecla.
   ========================================================= */
 
+  const secuenciaEnVivo_cargarCartera = useFiltrosEnVivo(0);
   const cargarCartera =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarCartera.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         setError(
           ""
@@ -249,6 +250,7 @@ export default function Cartera({
             desde,
             hasta,
           });
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarCartera.current) return;
 
         setRegistros(
           Array.isArray(
@@ -314,6 +316,8 @@ export default function Cartera({
             ) || 0,
         });
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarCartera.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando cartera:",
           error
@@ -334,9 +338,7 @@ export default function Cartera({
           "error"
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarCartera.current) setCargando(false);
       }
     };
 
@@ -350,6 +352,9 @@ export default function Cartera({
       hasta,
     ]
   );
+
+  useActualizacionEnVivo(() => cargarCartera(true), Boolean(cargando || modalDetalleAbierto));
+
 
   /* =========================================================
      BÚSQUEDA LOCAL

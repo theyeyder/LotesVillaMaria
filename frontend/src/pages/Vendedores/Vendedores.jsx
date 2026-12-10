@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
@@ -177,12 +178,12 @@ export default function Vendedores() {
      CARGAR VENDEDORES
   ======================================================= */
 
+  const secuenciaEnVivo_cargarVendedores = useFiltrosEnVivo(0);
   const cargarVendedores =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarVendedores.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         const datos =
           await obtenerVendedores({
@@ -192,6 +193,7 @@ export default function Vendedores() {
             estado:
               filtroEstado,
           });
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarVendedores.current) return;
 
         setVendedores(
           Array.isArray(
@@ -201,6 +203,8 @@ export default function Vendedores() {
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarVendedores.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando vendedores:",
           error
@@ -213,9 +217,7 @@ export default function Vendedores() {
           "error"
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarVendedores.current) setCargando(false);
       }
     };
 
@@ -240,6 +242,9 @@ export default function Vendedores() {
     busqueda,
     filtroEstado,
   ]);
+
+  useActualizacionEnVivo(() => cargarVendedores(true), Boolean(cargando || guardando || modalAbierto));
+
 
   /* =======================================================
      ABRIR NUEVO

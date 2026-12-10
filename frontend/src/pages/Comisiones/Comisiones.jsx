@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
@@ -469,12 +470,12 @@ export default function Comisiones() {
      CARGAR COMISIONES
   ======================================================= */
 
+  const secuenciaEnVivo_cargarComisiones = useFiltrosEnVivo(0);
   const cargarComisiones =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarComisiones.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         const datos =
           await obtenerComisiones({
@@ -482,6 +483,7 @@ export default function Comisiones() {
               filtroEstado ||
               undefined,
           });
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarComisiones.current) return;
 
         setComisiones(
           Array.isArray(
@@ -535,6 +537,8 @@ export default function Comisiones() {
             ) || 0,
         });
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarComisiones.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando comisiones:",
           error
@@ -551,9 +555,7 @@ export default function Comisiones() {
           []
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarComisiones.current) setCargando(false);
       }
     };
 
@@ -569,6 +571,9 @@ export default function Comisiones() {
       filtroEstado,
     ]
   );
+
+  useActualizacionEnVivo(() => cargarComisiones(true), Boolean(cargando || sincronizando || modalPagoAbierto || modalHistorialAbierto || modalEditarAbonoAbierto || modalEliminarAbierto || guardandoPago || guardandoEdicion || eliminandoMovimiento));
+
 
   /* =======================================================
      SINCRONIZAR

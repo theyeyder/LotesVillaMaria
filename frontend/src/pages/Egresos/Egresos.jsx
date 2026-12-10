@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
 
@@ -1699,19 +1700,17 @@ export default function Egresos() {
 
 
 
+  const secuenciaEnVivo_cargarEgresos = useFiltrosEnVivo(0);
   const cargarEgresos =
 
     useCallback(
 
-      async () => {
+      async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarEgresos.current;
 
         try {
 
-          setCargando(
-
-            true
-
-          );
+          if (enSegundoPlano !== true) setCargando(true);
 
 
 
@@ -1772,6 +1771,7 @@ export default function Egresos() {
               params
 
             );
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarEgresos.current) return;
 
 
 
@@ -1866,6 +1866,8 @@ export default function Egresos() {
           });
 
         } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarEgresos.current) return;
+        if (enSegundoPlano === true) throw error;
 
           console.error(
 
@@ -1891,11 +1893,7 @@ export default function Egresos() {
 
         } finally {
 
-          setCargando(
-
-            false
-
-          );
+          if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarEgresos.current) setCargando(false);
 
         }
 
@@ -1932,6 +1930,9 @@ export default function Egresos() {
     ]
 
   );
+
+  useActualizacionEnVivo(() => cargarEgresos(true), Boolean(cargando));
+
 
 
 

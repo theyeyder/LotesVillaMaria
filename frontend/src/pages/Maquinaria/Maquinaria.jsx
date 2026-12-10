@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import { useEffect, useMemo, useState } from "react";
 import {
   Plus,
@@ -58,17 +59,22 @@ export default function Maquinaria() {
     }));
   };
 
-  const cargarMaquinarias = async () => {
+  const secuenciaEnVivo_cargarMaquinarias = useFiltrosEnVivo(0);
+  const cargarMaquinarias = async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarMaquinarias.current;
     try {
-      setCargando(true);
+      if (enSegundoPlano !== true) setCargando(true);
       setError("");
 
       const datos = await obtenerMaquinarias();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarMaquinarias.current) return;
 
       setMaquinarias(
         Array.isArray(datos) ? datos : []
       );
     } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarMaquinarias.current) return;
+        if (enSegundoPlano === true) throw error;
       console.error(
         "Error cargando maquinaria:",
         error
@@ -79,13 +85,16 @@ export default function Maquinaria() {
           "No fue posible cargar la maquinaria."
       );
     } finally {
-      setCargando(false);
+      if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarMaquinarias.current) setCargando(false);
     }
   };
 
   useEffect(() => {
     cargarMaquinarias();
   }, []);
+
+  useActualizacionEnVivo(() => cargarMaquinarias(true), Boolean(cargando || guardando || modalAbierto));
+
 
   const maquinariasFiltradas = useMemo(() => {
     const texto = busqueda

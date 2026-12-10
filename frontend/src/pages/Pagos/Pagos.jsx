@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import {
   useEffect,
   useMemo,
@@ -264,11 +265,14 @@ export default function Pagos() {
      CARGAR PAGOS
   ======================================================= */
 
+  const secuenciaEnVivo_cargarPagos = useFiltrosEnVivo(0);
   const cargarPagos =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarPagos.current;
       try {
         const datos =
           await obtenerPagos();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarPagos.current) return;
 
         const lista =
           Array.isArray(
@@ -283,6 +287,8 @@ export default function Pagos() {
 
         return lista;
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarPagos.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando pagos:",
           error
@@ -303,11 +309,14 @@ export default function Pagos() {
      CARGAR RESUMEN
   ======================================================= */
 
+  const secuenciaEnVivo_cargarResumen = useFiltrosEnVivo(0);
   const cargarResumen =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarResumen.current;
       try {
         const datos =
           await obtenerResumenPagos();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarResumen.current) return;
 
         setResumen({
           ...resumenInicial,
@@ -315,6 +324,8 @@ export default function Pagos() {
           ...(datos || {}),
         });
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarResumen.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando resumen:",
           error
@@ -333,27 +344,28 @@ export default function Pagos() {
      CARGAR TODO
   ======================================================= */
 
+  const secuenciaEnVivo_cargarTodo = useFiltrosEnVivo(0);
   const cargarTodo =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarTodo.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         await Promise.all([
-          cargarPagos(),
-          cargarResumen(),
+          cargarPagos(enSegundoPlano),
+          cargarResumen(enSegundoPlano),
         ]);
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarTodo.current) setCargando(false);
       }
     };
 
   useEffect(() => {
     cargarTodo();
   }, []);
+
+  useActualizacionEnVivo(() => cargarTodo(true), Boolean(cargando || modalPagoAbierto || pagoDetalle || pagoParaEliminar || eliminandoPago));
+
 
   /* =======================================================
      FILTRAR PAGOS

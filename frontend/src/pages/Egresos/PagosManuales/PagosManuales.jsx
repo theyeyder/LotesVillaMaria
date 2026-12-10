@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../../styles/impresion.css?raw";
 import {
 
@@ -1344,21 +1345,15 @@ export default function PagosManuales() {
 
 
 
+  const secuenciaEnVivo_cargarPagos = useFiltrosEnVivo(0);
   const cargarPagos =
 
-    async (
+    async (filtrosConsulta =
 
-      filtrosConsulta =
+        filtrosAplicados, enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarPagos.current;
 
-        filtrosAplicados
-
-    ) => {
-
-      setCargando(
-
-        true
-
-      );
+      if (enSegundoPlano !== true) setCargando(true);
 
 
 
@@ -1437,6 +1432,7 @@ export default function PagosManuales() {
             parametros
 
           );
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarPagos.current) return;
 
 
 
@@ -1473,6 +1469,8 @@ export default function PagosManuales() {
         );
 
       } catch (errorPeticion) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarPagos.current) return;
+        if (enSegundoPlano === true) throw errorPeticion;
 
         console.error(
 
@@ -1498,11 +1496,7 @@ export default function PagosManuales() {
 
       } finally {
 
-        setCargando(
-
-          false
-
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarPagos.current) setCargando(false);
 
       }
 
@@ -1518,15 +1512,18 @@ export default function PagosManuales() {
 
 
 
+  const secuenciaEnVivo_cargarBeneficiarios = useFiltrosEnVivo(0);
   const cargarBeneficiarios =
 
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarBeneficiarios.current;
 
       try {
 
         const respuesta =
 
           await obtenerBeneficiarios();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarBeneficiarios.current) return;
 
 
 
@@ -1549,6 +1546,8 @@ export default function PagosManuales() {
         );
 
       } catch (errorPeticion) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarBeneficiarios.current) return;
+        if (enSegundoPlano === true) throw errorPeticion;
 
         console.error(
 
@@ -1591,6 +1590,9 @@ export default function PagosManuales() {
     []
 
   );
+
+  useActualizacionEnVivo(() => Promise.all([cargarPagos(filtrosAplicados, true), cargarBeneficiarios(true)]), Boolean(cargando || pagoModalAbierto || pagoEliminar || panelBeneficiariosAbierto || beneficiarioModalAbierto || beneficiarioEliminar || eliminandoPago || eliminandoBeneficiario));
+
 
 
 

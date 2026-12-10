@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
@@ -189,12 +190,12 @@ export default function Clientes() {
      CARGAR CLIENTES
   ======================================================= */
 
+  const secuenciaEnVivo_cargarClientes = useFiltrosEnVivo(0);
   const cargarClientes =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarClientes.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         setError(
           ""
@@ -202,6 +203,7 @@ export default function Clientes() {
 
         const datos =
           await obtenerClientes();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarClientes.current) return;
 
         setClientes(
           Array.isArray(
@@ -213,6 +215,8 @@ export default function Clientes() {
       } catch (
         error
       ) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarClientes.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando clientes:",
           error
@@ -225,9 +229,7 @@ export default function Clientes() {
             "No fue posible cargar los clientes."
         );
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarClientes.current) setCargando(false);
       }
     };
 
@@ -237,6 +239,9 @@ export default function Clientes() {
     },
     []
   );
+
+  useActualizacionEnVivo(() => cargarClientes(true), Boolean(cargando || guardando || modalAbierto));
+
 
   /* =======================================================
      FILTROS

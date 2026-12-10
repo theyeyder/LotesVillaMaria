@@ -1,3 +1,4 @@
+import { useActualizacionEnVivo, useFiltrosEnVivo } from "../../services/useActualizacionEnVivo.js";
 import estilosImpresionLVM from "../../styles/impresion.css?raw";
 import {
   useEffect,
@@ -337,11 +338,14 @@ export default function Ventas() {
      CARGAR VENTAS
   ======================================================= */
 
+  const secuenciaEnVivo_cargarVentas = useFiltrosEnVivo(0);
   const cargarVentas =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarVentas.current;
       try {
         const datos =
           await obtenerVentas();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarVentas.current) return;
 
         setVentas(
           Array.isArray(datos)
@@ -349,6 +353,8 @@ export default function Ventas() {
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarVentas.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando ventas:",
           error
@@ -367,11 +373,14 @@ export default function Ventas() {
      CARGAR CLIENTES
   ======================================================= */
 
+  const secuenciaEnVivo_cargarClientes = useFiltrosEnVivo(0);
   const cargarClientes =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarClientes.current;
       try {
         const datos =
           await obtenerClientes();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarClientes.current) return;
 
         if (
           Array.isArray(
@@ -393,6 +402,8 @@ export default function Ventas() {
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarClientes.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando clientes:",
           error
@@ -409,11 +420,14 @@ export default function Ventas() {
      CARGAR VENDEDORES
   ======================================================= */
 
+  const secuenciaEnVivo_cargarVendedores = useFiltrosEnVivo(0);
   const cargarVendedores =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarVendedores.current;
       try {
         const datos =
           await obtenerVendedores();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarVendedores.current) return;
 
         setVendedores(
           Array.isArray(
@@ -423,6 +437,8 @@ export default function Ventas() {
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarVendedores.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando vendedores:",
           error
@@ -439,11 +455,14 @@ export default function Ventas() {
      CARGAR MANZANAS
   ======================================================= */
 
+  const secuenciaEnVivo_cargarManzanas = useFiltrosEnVivo(0);
   const cargarManzanas =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarManzanas.current;
       try {
         const datos =
           await obtenerManzanas();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarManzanas.current) return;
 
         setManzanas(
           Array.isArray(datos)
@@ -451,6 +470,8 @@ export default function Ventas() {
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarManzanas.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando manzanas:",
           error
@@ -467,11 +488,14 @@ export default function Ventas() {
      CARGAR LOTES
   ======================================================= */
 
+  const secuenciaEnVivo_cargarLotes = useFiltrosEnVivo(0);
   const cargarLotes =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarLotes.current;
       try {
         const datos =
           await obtenerLotes();
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarLotes.current) return;
 
         setLotes(
           Array.isArray(datos)
@@ -479,6 +503,8 @@ export default function Ventas() {
             : []
         );
       } catch (error) {
+        if (solicitudEnVivo !== secuenciaEnVivo_cargarLotes.current) return;
+        if (enSegundoPlano === true) throw error;
         console.error(
           "Error cargando lotes:",
           error
@@ -495,30 +521,31 @@ export default function Ventas() {
      CARGAR TODO
   ======================================================= */
 
+  const secuenciaEnVivo_cargarTodo = useFiltrosEnVivo(0);
   const cargarTodo =
-    async () => {
+    async (enSegundoPlano = false) => {
+      const solicitudEnVivo = ++secuenciaEnVivo_cargarTodo.current;
       try {
-        setCargando(
-          true
-        );
+        if (enSegundoPlano !== true) setCargando(true);
 
         await Promise.all([
-          cargarVentas(),
-          cargarClientes(),
-          cargarVendedores(),
-          cargarManzanas(),
-          cargarLotes(),
+          cargarVentas(enSegundoPlano),
+          cargarClientes(enSegundoPlano),
+          cargarVendedores(enSegundoPlano),
+          cargarManzanas(enSegundoPlano),
+          cargarLotes(enSegundoPlano),
         ]);
       } finally {
-        setCargando(
-          false
-        );
+        if (enSegundoPlano !== true && solicitudEnVivo === secuenciaEnVivo_cargarTodo.current) setCargando(false);
       }
     };
 
   useEffect(() => {
     cargarTodo();
   }, []);
+
+  useActualizacionEnVivo(() => cargarTodo(true), Boolean(cargando || guardando || modalAbierto || ventaParaEliminar || eliminandoVenta));
+
 
   /* =======================================================
      FILTRAR VENTAS
