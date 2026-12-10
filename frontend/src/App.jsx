@@ -5,7 +5,6 @@ import {
 
 import "./App.css";
 
-import Sidebar from "./components/layout/Sidebar";
 import Navbar from "./components/layout/Navbar";
 
 import Login from "./pages/Login/Login";
@@ -242,27 +241,6 @@ export default function App() {
     search,
     setSearch,
   ] = useState("");
-
-  /* =======================================================
-     SIDEBAR
-  ======================================================= */
-
-  const [
-    sidebarAbierto,
-    setSidebarAbierto,
-  ] = useState(true);
-
-  /* =======================================================
-     SIDEBAR
-  ======================================================= */
-
-  const toggleSidebar =
-    () => {
-      setSidebarAbierto(
-        (estado) =>
-          !estado
-      );
-    };
 
   /* =======================================================
      LOGIN
@@ -687,71 +665,17 @@ export default function App() {
 
   return (
     <div className="app-shell">
-
-      <Sidebar
-        active={
-          active
-        }
-        onNavigate={
-          navigate
-        }
-        onLogout={
-          logout
-        }
-        abierto={
-          sidebarAbierto
-        }
-        onToggleSidebar={
-          toggleSidebar
-        }
-      />
-
-      <main
-        className={`app-main ${
-          sidebarAbierto
-            ? ""
-            : "app-main-sidebar-closed"
-        }`}
-      >
-
+      <main className="app-main">
         <Navbar
-          active={
-            active
-          }
-          search={
-            search
-          }
-          onSearch={
-            setSearch
-          }
-          onNewPayment={() =>
-            navigate(
-              "pagos"
-            )
-          }
+          active={active}
+          onNavigate={navigate}
+          onLogout={logout}
+          onNewPayment={() => navigate("pagos")}
         />
-
-        <div
-          className={`app-content ${
-            sidebarAbierto
-              ? ""
-              : "app-content-sidebar-closed"
-          }`}
-        >
-
-          <Page
-            search={
-              search
-            }
-            onNavigate={
-              navigate
-            }
-          />
-
+        <div className="app-content">
+          <Page search={search} onNavigate={navigate} />
         </div>
-
       </main>
-
     </div>
   );
 }
